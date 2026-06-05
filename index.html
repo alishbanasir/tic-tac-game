@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Grid</title>
+    <!-- Official Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-gradient-start: #0f0a1c; /* Deep Dark Blue-Purple */
+            --bg-gradient-end: #1a0e2a;   /* Slightly Lighter Purple */
+            --card-bg: rgba(30, 20, 50, 0.4); /* Darker, more purple glass */
+            --card-border: rgba(90, 70, 120, 0.3); /* Subtle purple border */
+            --text-color: #e0e0e0;
+            --player-x-color: #00eaff; /* Cyan */
+            --player-o-color: #ee00ff; /* Magenta */
+            --gradient-btn-start: #6a0dad; /* Darker Purple */
+            --gradient-btn-end: #8a2be2; /* BlueViolet */
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow: hidden; /* Prevent scroll on pulse */
+        }
+
+        .container-main {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem; /* 20px */
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            padding: 2.5rem 2rem;
+            max-width: 400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.75rem; /* Slightly larger */
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--player-x-color), var(--player-o-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px rgba(0, 234, 255, 0.3), 0 0 20px rgba(238, 0, 255, 0.3);
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: #a0aec0;
+            text-align: center;
+            margin-top: -0.5rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .scoreboard {
+            background: rgba(15, 10, 30, 0.7); /* Even darker for scoreboard */
+            border-radius: 0.75rem; /* 12px */
+            padding: 1rem;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            text-align: center;
+            gap: 1rem;
+            border: 1px solid rgba(70, 50, 90, 0.4);
+        }
+
+        .score-item p:first-child {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #a0aec0;
+            margin-bottom: 0.25rem;
+        }
+        .score-item p:last-child {
+            font-size: 2.25rem; /* Larger scores */
+            font-weight: 700;
+            line-height: 1;
+        }
+        .score-x-color {
+            color: var(--player-x-color);
+            text-shadow: 0 0 5px rgba(0, 234, 255, 0.5);
+        }
+        .score-o-color {
+            color: var(--player-o-color);
+            text-shadow: 0 0 5px rgba(238, 0, 255, 0.5);
+        }
+
+        .game-status {
+            font-size: 1.4rem; /* Adjusted size */
+            font-weight: 600;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: 2.5rem;
+        }
+        .game-status .status-text-player {
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            margin-left: 0.25rem;
+        }
+        .game-status .trophy {
+            font-size: 1.8rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem; /* Consistent gap */
+            width: 318px; /* Fixed width for 3x100px squares + 2x9px gap */
+            margin: 0 auto;
+        }
+
+        .board-square {
+            width: 100px;
+            height: 100px;
+            background: rgba(40, 30, 60, 0.6); /* Darker square bg */
+            border-radius: 0.75rem; /* 12px */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem; /* Larger X/O */
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4); /* Deeper inner shadow */
+            border: 1px solid rgba(70, 50, 90, 0.4);
+        }
+
+        .board-square:hover {
+            background: rgba(55, 45, 75, 0.7);
+            transform: scale(1.03);
+        }
+
+        .player-x-text {
+            color: var(--player-x-color);
+            text-shadow: 0 0 10px rgba(0, 234, 255, 0.6);
+        }
+        .player-o-text {
+            color: var(--player-o-color);
+            text-shadow: 0 0 10px rgba(238, 0, 255, 0.6);
+        }
+
+        .winning-square {
+            animation: winningPulse 0.8s infinite alternate ease-in-out;
+            border-color: transparent !important; /* Hide border during pulse */
+        }
+        .winning-square.player-x-text {
+            box-shadow: 0 0 20px var(--player-x-color), 0 0 40px rgba(0, 234, 255, 0.3);
+            background: rgba(0, 234, 255, 0.2);
+        }
+        .winning-square.player-o-text {
+            box-shadow: 0 0 20px var(--player-o-color), 0 0 40px rgba(238, 0, 255, 0.3);
+            background: rgba(238, 0, 255, 0.2);
+        }
+
+        @keyframes winningPulse {
+            from { transform: scale(1); opacity: 1; }
+            to { transform: scale(1.08); opacity: 0.9; }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .btn-match-reset {
+            background: linear-gradient(90deg, var(--gradient-btn-start), var(--gradient-btn-end));
+            color: white;
+            padding: 0.9rem 1.8rem;
+            border-radius: 0.75rem; /* 12px */
+            font-size: 1.05rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 5px 20px rgba(138, 43, 226, 0.4);
+            border: none;
+            flex-grow: 1;
+        }
+        .btn-match-reset:hover {
+            background: linear-gradient(90deg, #7b1fa2, #9a40ec);
+            box-shadow: 0 8px 30px rgba(138, 43, 226, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-clear-all {
+            background: rgba(60, 50, 80, 0.7);
+            color: #c9d1d9;
+            padding: 0.9rem 1.5rem;
+            border-radius: 0.75rem; /* 12px */
+            font-size: 1.05rem;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        .btn-clear-all:hover {
+            background: rgba(75, 65, 95, 0.8);
+            transform: translateY(-1px);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .container-main {
+                padding: 2rem 1.25rem;
+                gap: 1.2rem;
+                border-radius: 1rem;
+            }
+            .title {
+                font-size: 2.2rem;
+            }
+            .subtitle {
+                font-size: 0.65rem;
+                margin-bottom: 1rem;
+            }
+            .scoreboard {
+                padding: 0.8rem;
+            }
+            .score-item p:first-child {
+                font-size: 0.8rem;
+            }
+            .score-item p:last-child {
+                font-size: 1.8rem;
+            }
+            .game-status {
+                font-size: 1.1rem;
+                min-height: 2rem;
+            }
+            .game-status .trophy {
+                font-size: 1.4rem;
+            }
+            .game-board {
+                width: 258px; /* 3*80px + 2*9px gap */
+                gap: 0.5rem;
+            }
+            .board-square {
+                width: 80px;
+                height: 80px;
+                font-size: 3.2rem;
+            }
+            .btn-match-reset, .btn-clear-all {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.95rem;
+            }
+            .button-group {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-main">
+        <h1 class="title">Cyber Grid</h1>
+        <p class="subtitle">AUTONOMOUS BUILD VIA OPENCLAW 🦀</p>
+
+        <!-- Scoreboard -->
+        <div class="scoreboard">
+            <div class="score-item">
+                <p>Player X</p>
+                <p id="score-x" class="score-x-color">0</p>
+            </div>
+            <div class="score-item">
+                <p>Draws</p>
+                <p id="score-draws">0</p>
+            </div>
+            <div class="score-item">
+                <p>Player O</p>
+                <p id="score-o" class="score-o-color">0</p>
+            </div>
+        </div>
+
+        <div id="game-status" class="game-status">Current Turn: <span class="status-text-player player-x-text">X</span></div>
+
+        <div class="game-board" id="game-board">
+            <!-- Board squares will be rendered here by JavaScript -->
+        </div>
+
+        <div class="button-group">
+            <button id="reset-match-button" class="btn-match-reset">Match Reset</button>
+            <button id="clear-all-button" class="btn-clear-all">Clear All</button>
+        </div>
+
+    </div>
+
+    <script>
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let isGameActive = true;
+        let scores = { X: 0, O: 0, Draws: 0 };
+
+        const winningConditions = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        const gameStatusElement = document.getElementById('game-status');
+        const gameBoardElement = document.getElementById('game-board');
+        const resetMatchButton = document.getElementById('reset-match-button');
+        const clearAllButton = document.getElementById('clear-all-button');
+        const scoreXElement = document.getElementById('score-x');
+        const scoreOElement = document.getElementById('score-o');
+        const scoreDrawsElement = document.getElementById('score-draws');
+
+        const updateScoreboard = () => {
+            scoreXElement.innerText = scores.X;
+            scoreOElement.innerText = scores.O;
+            scoreDrawsElement.innerText = scores.Draws;
+        };
+
+        const displayStatus = (message = null, isWinner = false) => {
+            if (isWinner) {
+                gameStatusElement.innerHTML = ` <span class="trophy">🏆</span> <span class="status-text-player ${currentPlayer === 'X' ? 'player-x-text' : 'player-o-text'}">${currentPlayer}</span> Wins!`;
+            } else if (!isGameActive && !board.includes('')) { // Draw condition when game is not active and board is full
+                gameStatusElement.innerHTML = 'Game Over! Draw!';
+            } else {
+                gameStatusElement.innerHTML = `Current Turn: <span class="status-text-player ${currentPlayer === 'X' ? 'player-x-text' : 'player-o-text'}">${currentPlayer}</span>`;
+            }
+        };
+
+        function handleResultValidation() {
+            let roundWon = false;
+            for (let i = 0; i < winningConditions.length; i++) {
+                const winCondition = winningConditions[i];
+                let a = board[winCondition[0]];
+                let b = board[winCondition[1]];
+                let c = board[winCondition[2]];
+
+                if (a === '' || b === '' || c === '') {
+                    continue;
+                }
+                if (a === b && b === c) {
+                    roundWon = true;
+                    winCondition.forEach(index => {
+                        const square = document.getElementById(`square-${index}`);
+                        square.classList.add('winning-square');
+                        square.classList.add(currentPlayer === 'X' ? 'player-x-text' : 'player-o-text');
+                    });
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                isGameActive = false;
+                displayStatus(null, true); // Display winner status
+                scores[currentPlayer]++;
+                updateScoreboard();
+                return;
+            }
+
+            let roundDraw = !board.includes('');
+            if (roundDraw) {
+                isGameActive = false;
+                scores.Draws++;
+                displayStatus(null, false); // Display draw status
+                updateScoreboard();
+                return;
+            }
+
+            changePlayer();
+        }
+
+        function changePlayer() {
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            displayStatus();
+        }
+
+        function userAction(square, index) {
+            if (isGameActive && board[index] === '') {
+                board[index] = currentPlayer;
+                square.innerHTML = currentPlayer;
+                square.classList.add(currentPlayer === 'X' ? 'player-x-text' : 'player-o-text');
+                handleResultValidation();
+            }
+        }
+
+        function createBoard() {
+            gameBoardElement.innerHTML = ''; // Clear existing board
+            for (let i = 0; i < 9; i++) {
+                const square = document.createElement('div');
+                square.classList.add('board-square');
+                square.id = `square-${i}`;
+                square.addEventListener('click', () => userAction(square, i));
+                gameBoardElement.appendChild(square);
+            }
+        }
+
+        function resetMatch() {
+            board.fill('');
+            currentPlayer = 'X';
+            isGameActive = true;
+            displayStatus();
+            document.querySelectorAll('.board-square').forEach(square => {
+                square.innerHTML = '';
+                square.classList.remove('player-x-text', 'player-o-text', 'winning-square');
+            });
+        }
+
+        function clearAll() {
+            resetMatch(); // Reset board and current game state
+            scores = { X: 0, O: 0, Draws: 0 }; // Reset scores
+            updateScoreboard();
+            displayStatus(); // Update status to reflect new turn
+        }
+
+        // Initial setup
+        createBoard();
+        resetMatchButton.addEventListener('click', resetMatch);
+        clearAllButton.addEventListener('click', clearAll);
+        updateScoreboard();
+        displayStatus(); // Initial status
+    </script>
+</body>
+</html>
